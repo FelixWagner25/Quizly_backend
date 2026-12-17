@@ -1,0 +1,23 @@
+# Installed packages
+.venv/
+
+# vscode settings
+.vscode/
+
+# Database
+db.sqlite3
+
+# Pycaches
+**/__pycache__/
+
+# My notes
+READ_BEFORE_RELEASE.txt
+
+# Testing Data
+db_fill.py
+
+# User media
+media/
+
+# upload script
+up.bat
