@@ -18,7 +18,7 @@ class QuestionPostSerializer(QuestionBaseSerializer):
                   'answer', 'created_at', 'updated_at']
 
 
-class QuizDetailSerializer(serializers.ModelSerializer):
+class QuizBaseSerializer(serializers.ModelSerializer):
     questions = QuestionBaseSerializer(many=True)
 
     class Meta:
@@ -29,6 +29,6 @@ class QuizDetailSerializer(serializers.ModelSerializer):
                             'updated_at', 'video_url', 'questions']
 
 
-class QuizPostSerializer(QuizDetailSerializer):
+class QuizPostSerializer(QuizBaseSerializer):
     url = serializers.URLField(write_only=True)
     questions = QuestionPostSerializer(many=True)
