@@ -1,0 +1,34 @@
+from rest_framework import serializers
+from ..models import Question, Quiz
+
+
+class QuestionBaseSerializer(serializers.ModelSerializer):
+    question_title = serializers.CharField(source='title')
+    question_options = serializers.ListField(source='options')
+
+    class Meta:
+        model = Question
+        fields = ['question_title', 'question_options', 'answer']
+
+
+class QuestionPostSerializer(QuestionBaseSerializer):
+    class Meta:
+        model = Question
+        fields = ['question_title', 'question_options',
+                  'answer', 'created_at', 'updated_at']
+
+
+class QuizDetailSerializer(serializers.ModelSerializer):
+    questions = QuestionBaseSerializer(many=True)
+
+    class Meta:
+        model = Quiz
+        fields = ['title', 'description', 'created_at',
+                  'updated_at', 'video_url', 'questions']
+        read_only_fields = ['created_at',
+                            'updated_at', 'video_url', 'questions']
+
+
+class QuizPostSerializer(QuizDetailSerializer):
+    url = serializers.URLField(write_only=True)
+    questions = QuestionPostSerializer(many=True)
