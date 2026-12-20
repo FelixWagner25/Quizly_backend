@@ -9,7 +9,9 @@ class QuizViewSet(viewsets.ModelViewSet):
     lookup_url_kwarg = 'id'
 
     def get_queryset(self):
-        return Quiz.objects.filter(owner=self.request.user)
+        if self.action == 'list':
+            return Quiz.objects.filter(owner=self.request.user)
+        return Quiz.objects.all()
 
     def get_permissions(self):
         if self.action in ['retrieve', 'update', 'partial_update', 'destroy']:
