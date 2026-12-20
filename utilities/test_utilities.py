@@ -1,5 +1,6 @@
 from rest_framework_simplejwt.tokens import RefreshToken
 from auth_app.models import User
+from quiz_app.models import Question, Quiz
 
 
 def create_test_user(username):
@@ -14,3 +15,12 @@ def login_test_user(self, test_user):
 
 def logout_test_user(self):
     self.client.logout()
+
+
+def create_test_question(title, quiz, options=['Option A', 'Option B', 'Option C', 'Option D'], answer='Option A'):
+    return Question.objects.create(title=title, options=options, answer=answer, quiz=quiz)
+
+
+def create_test_quiz(title, owner, description='blank', video_url='abcde.de'):
+    return Quiz.objects.create(
+        title=title, owner=owner, description=description, video_url=video_url)
