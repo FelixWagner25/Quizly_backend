@@ -22,5 +22,8 @@ def create_test_question(title, quiz, options=['Option A', 'Option B', 'Option C
 
 
 def create_test_quiz(title, owner, description='blank', video_url='abcde.de'):
-    return Quiz.objects.create(
+    quiz = Quiz.objects.create(
         title=title, owner=owner, description=description, video_url=video_url)
+    question_1 = create_test_question('Quest 1', quiz=quiz)
+    question_2 = create_test_question('Quest 2', quiz=quiz)
+    return quiz
