@@ -2,6 +2,7 @@ from rest_framework import status
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework.views import APIView
+from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
 from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView
 from .serializers import RegistrationSerializer
 
@@ -20,7 +21,23 @@ class RegistrationView(APIView):
 
 
 class CookieTokenObtainPairView(TokenObtainPairView):
-    pass
+    permission_classes = [AllowAny]
+    serializer_class = TokenObtainPairSerializer
+
+    def post(self, request, *args, **kwargs):
+        serializer = self.get_serializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+
+        user = serializer.user
+        refresh = serializer.validated_data['refresh']
+        access = serializer.validated_data['access']
+        response = Response({'detail': 'Logged in successfully!', 'user': {
+                            'id': user.id, 'username': user.username, 'email': user.email}})
+        response.set_cookie(key='access_token', value=str(access),
+                            httponly=True, secure=True, samesite='Lax')
+        response.set_cookie(key='refresh_token', value=str(refresh),
+                            httponly=True, secure=True, samesite='Lax')
+        return response
 
 
 class LogoutView(APIView):
