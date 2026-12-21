@@ -36,4 +36,6 @@ class QuizPostSerializer(QuizBaseSerializer):
     class Meta:
         model = Quiz
         fields = ['title', 'description', 'created_at',
-                  'updated_at', 'video_url', 'questions']
+                  'updated_at', 'video_url', 'questions', 'url']
+        read_only_fields = ['created_at',
+                            'updated_at', 'video_url', 'questions']

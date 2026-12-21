@@ -2,7 +2,6 @@ from django.urls import reverse
 from rest_framework import status
 from rest_framework.test import APIClient, APITestCase
 from utilities.test_utilities import create_test_user, create_test_quiz, login_test_user, logout_test_user
-from quiz_app.models import Quiz
 from .api.serializers import QuizBaseSerializer
 
 
@@ -119,4 +118,20 @@ class QuizTest(APITestCase):
         logout_test_user(self)
         url = reverse('quizzes-list')
         response = self.client.get(url)
+        self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)
+
+    # NOT IMPLEMENTED YET
+    # def test_post_201(self):
+    #     url = reverse('quizzes-list')
+    #     login_test_user(self, self.user_1)
+    #     response = self.client.post(
+    #         url, data={'url': 'https://www.youtube.com/watch?v=example'})
+    #     self.assertEqual(response.status_code, status.HTTP_201_CREATED)
+    #     self.assertEqual(response['video_url'], 'https://www.youtube.com/watch?v=example')
+
+    def test_post_401(self):
+        logout_test_user(self)
+        url = reverse('quizzes-list')
+        response = self.client.get(
+            url, data={'url': 'https://www.youtube.com/watch?v=example'})
         self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)
