@@ -3,8 +3,8 @@ from auth_app.models import User
 from quiz_app.models import Question, Quiz
 
 
-def create_test_user(username):
-    return User.objects.create_user(username=username, password='asdasd')
+def create_test_user(username, email='username@test.de'):
+    return User.objects.create_user(username=username, password='asdasd', email=email)
 
 
 def login_test_user(self, test_user):
