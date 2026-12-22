@@ -1,5 +1,5 @@
 from rest_framework import status
-from rest_framework.permissions import AllowAny
+from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
@@ -41,7 +41,14 @@ class CookieTokenObtainPairView(TokenObtainPairView):
 
 
 class LogoutView(APIView):
-    pass
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request, *args, **kwargs):
+        response = Response(
+            {'detail': 'Log-Out successfully! All Tokens will be deleted. Refresh token is now invalid.'})
+        response.delete_cookie(key='access_token')
+        response.delete_cookie(key='refresh_token')
+        return response
 
 
 class CookieTokenRefreshView(TokenRefreshView):

@@ -1,7 +1,7 @@
 from django.urls import reverse
 from rest_framework import status
 from rest_framework.test import APIClient, APITestCase
-from utilities.test_utilities import create_test_user
+from utilities.test_utilities import create_test_user, logout_test_user
 
 
 class RegistrationTest(APITestCase):
@@ -48,3 +48,29 @@ class LoginTest(APITestCase):
         response = self.client.post(
             self.url, data={'username': 'user1', 'password': 'asdasdttt'})
         self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)
+
+
+class LogoutTest(APITestCase):
+    login_url = reverse('login')
+    url = reverse('logout')
+
+    def setUp(self):
+        self.user_1 = create_test_user('user1', email='user1@test.de')
+        self.client = APIClient()
+
+    def test_logout_200(self):
+        login_response = self.client.post(
+            self.login_url, data={'username': 'user1', 'password': 'asdasd'})
+        self.assertEqual(login_response.status_code, status.HTTP_200_OK)
+        access_token = self.client.cookies['access_token'].value
+        self.client.credentials(HTTP_AUTHORIZATION=f'Bearer {access_token}')
+        logout_response = self.client.post(self.url)
+        self.assertEqual(logout_response.status_code, status.HTTP_200_OK)
+        self.assertEqual(logout_response.data, {
+                         'detail': 'Log-Out successfully! All Tokens will be deleted. Refresh token is now invalid.'})
+
+    def test_logout_401(self):
+        logout_test_user(self)
+        logout_response = self.client.post(self.url)
+        self.assertEqual(logout_response.status_code,
+                         status.HTTP_401_UNAUTHORIZED)
