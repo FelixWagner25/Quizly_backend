@@ -8,9 +8,12 @@ from .serializers import RegistrationSerializer
 
 
 class RegistrationView(APIView):
+    """Registers a new user and returns response data."""
+
     permission_classes = [AllowAny]
 
     def post(self, request):
+        """Creates new user and returns response data."""
         serializer = RegistrationSerializer(data=request.data)
 
         if serializer.is_valid():
@@ -21,10 +24,13 @@ class RegistrationView(APIView):
 
 
 class CookieTokenObtainPairView(TokenObtainPairView):
+    """Processes user login. Creates access token and refresh token and sets them as cookies."""
+
     permission_classes = [AllowAny]
     serializer_class = TokenObtainPairSerializer
 
     def post(self, request, *args, **kwargs):
+        """Validates user credentials. Creates access token and refresh token and sets them as cookies."""
         serializer = self.get_serializer(data=request.data)
         serializer.is_valid(raise_exception=True)
 
@@ -41,9 +47,11 @@ class CookieTokenObtainPairView(TokenObtainPairView):
 
 
 class LogoutView(APIView):
+    """Processes user logout. Deletes access token and refresh token from cookies."""
     permission_classes = [IsAuthenticated]
 
     def post(self, request, *args, **kwargs):
+        """Deletes access token and refresh token from cooies and returns response message."""
         response = Response(
             {'detail': 'Log-Out successfully! All Tokens will be deleted. Refresh token is now invalid.'})
         response.delete_cookie(key='access_token')
@@ -52,20 +60,20 @@ class LogoutView(APIView):
 
 
 class CookieTokenRefreshView(TokenRefreshView):
+    """Processes access token generation from refresh token."""
+
     permission_classes = [AllowAny]
 
     def post(self, request, *args, **kwargs):
+        """Validates refresh token and sets new access token to cookies."""
         refresh_token = request.COOKIES.get('refresh_token')
-
         if refresh_token is None:
             return Response({'detail': 'Refresh token not found!'}, status=status.HTTP_401_UNAUTHORIZED)
         serializer = self.get_serializer(data={'refresh': refresh_token})
-
         try:
             serializer.is_valid(raise_exception=True)
         except:
             return Response({'detail': 'Refresh token invalid!'}, status=status.HTTP_401_UNAUTHORIZED)
-
         access_token = serializer.validated_data.get('access')
         response = Response({'detail': 'Token refreshed'})
         response.set_cookie(key='access_token', value=access_token,
