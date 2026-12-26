@@ -3,6 +3,8 @@ from ..models import Question, Quiz
 
 
 class QuestionBaseSerializer(serializers.ModelSerializer):
+    """Serializes question data for question detail information in quiz viewset."""
+
     question_title = serializers.CharField(source='title')
     question_options = serializers.ListField(source='options')
 
@@ -12,6 +14,8 @@ class QuestionBaseSerializer(serializers.ModelSerializer):
 
 
 class QuestionPostSerializer(QuestionBaseSerializer):
+    """Serializes question data for the question information in the post quiz endpoint."""
+
     class Meta:
         model = Question
         fields = ['question_title', 'question_options',
@@ -19,6 +23,8 @@ class QuestionPostSerializer(QuestionBaseSerializer):
 
 
 class QuizBaseSerializer(serializers.ModelSerializer):
+    """Serializes quiz data for the quiz model viewset."""
+
     questions = QuestionBaseSerializer(many=True, read_only=True)
 
     class Meta:
@@ -30,6 +36,8 @@ class QuizBaseSerializer(serializers.ModelSerializer):
 
 
 class QuizPostSerializer(QuizBaseSerializer):
+    """Serializes quiz data for the post quiz endpoint. """
+
     url = serializers.URLField(write_only=True)
     questions = QuestionPostSerializer(many=True)
 
