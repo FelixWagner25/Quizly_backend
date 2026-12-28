@@ -4,7 +4,14 @@ import yt_dlp
 
 
 def get_yt_full_url(yt_url: str):
-    pass
+    url_type_split = yt_url.split('watch?v=')
+    try:
+        video_id = yt_url.split('watch?v=')[1]
+    except IndexError:
+        video_id = yt_url.split('?')[0][-11:]
+    except Exception:
+        raise ValueError(f'Invalid Youtube URL: {yt_url}')
+    return 'https://www.youtube.com/watch?v=' + video_id
 
 
 def download_yt_audio(yt_full_url: str):
@@ -30,3 +37,8 @@ def create_script_from_audio(audio_path):
 
 def get_quiz_from_gemini(transcript):
     pass
+
+
+def generate_quiz(url):
+    full_url = get_yt_full_url(url)
+    audio = download_yt_audio(full_url)
