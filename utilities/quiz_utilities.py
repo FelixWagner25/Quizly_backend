@@ -1,5 +1,7 @@
 from google import genai
+from pathlib import Path
 import json
+import tempfile
 import whisper
 import yt_dlp
 
@@ -28,7 +30,7 @@ This is the transcript:
 """
 
 
-def get_yt_full_url(yt_url: str):
+def get_yt_full_url(yt_url):
     try:
         video_id = yt_url.split('watch?v=')[1]
     except IndexError:
@@ -38,10 +40,10 @@ def get_yt_full_url(yt_url: str):
     return 'https://www.youtube.com/watch?v=' + video_id
 
 
-def download_yt_audio(yt_full_url: str):
+def download_yt_audio(yt_full_url, out_dir):
     ydl_opts = {
         'format': 'bestaudio/best',
-        'outtmpl': 'tmp_audio.%(ext)s',
+        'outtmpl': str(Path(out_dir) / '%(id)s.%(ext)s'),
         'quiet': True,
         'noplaylist': True,
     }
@@ -52,7 +54,7 @@ def download_yt_audio(yt_full_url: str):
     return audio_name
 
 
-def create_script_from_audio(audio_path: str):
+def create_script_from_audio(audio_path):
     model = whisper.load_model("turbo")
     result = model.transcribe(audio_path)
     return result["text"]
@@ -70,8 +72,9 @@ def get_quiz_from_gemini(transcript):
 
 def generate_quiz(url: str):
     full_url = get_yt_full_url(url)
-    audio = download_yt_audio(full_url)
-    transcript = create_script_from_audio(audio)
+    with tempfile.TemporaryDirectory() as tmp_dir:
+        audio = download_yt_audio(full_url, tmp_dir)
+        transcript = create_script_from_audio(audio)
     quiz_json = get_quiz_from_gemini(transcript)
     try:
         return json.loads(quiz_json)
