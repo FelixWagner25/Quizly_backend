@@ -74,8 +74,7 @@ def generate_quiz(url: str):
     transcript = create_script_from_audio(audio)
     quiz_json = get_quiz_from_gemini(transcript)
     try:
-        json.loads(quiz_json)
-        return quiz_json
+        return json.loads(quiz_json)
     except:
         raise ValueError(
             f'output text has no JSON format: {quiz_json}')
