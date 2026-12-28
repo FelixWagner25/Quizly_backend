@@ -1,9 +1,34 @@
+from google import genai
+import json
 import whisper
 import yt_dlp
 
+PROMPT_HEADER = """
+Based on the following transcript, generate a quiz in valid JSON format.The quiz must follow this exact structure:
+{{
+  "title": "Create a concise quiz title based on the topic of the transcript.",
+  "description": "Summarize the transcript in no more than 150 characters. Do not include any quiz questions or answers.",
+  "questions": [
+    {{
+      "question_title": "The question goes here.",
+      "question_options": ["Option A", "Option B", "Option C", "Option D"],
+      "answer": "The correct answer from the above options"
+    }},
+    ...
+    (exactly 10 questions)
+  ]
+}}
+Requirements:
+- Each question must have exactly 4 distinct answer options.
+- Only one correct answer is allowed per question, and it must be present in 'question_options'.
+- The output must be valid JSON and parsable as-is (e.g., using Python's json.loads).
+- Do not include explanations, comments, or any text outside the JSON.
+This is the transcript:
+
+"""
+
 
 def get_yt_full_url(yt_url: str):
-    url_type_split = yt_url.split('watch?v=')
     try:
         video_id = yt_url.split('watch?v=')[1]
     except IndexError:
@@ -34,11 +59,23 @@ def create_script_from_audio(audio_path: str):
 
 
 def get_quiz_from_gemini(transcript):
-    pass
+    client = genai.Client()
+    input_text = PROMPT_HEADER + transcript
+    interaction = client.interactions.create(
+        model="gemini-helium",
+        input=input_text
+    )
+    return interaction.output_text
 
 
 def generate_quiz(url: str):
     full_url = get_yt_full_url(url)
     audio = download_yt_audio(full_url)
     transcript = create_script_from_audio(audio)
-    print(transcript[:100])
+    quiz_json = get_quiz_from_gemini(transcript)
+    try:
+        json.loads(quiz_json)
+        return quiz_json
+    except:
+        raise ValueError(
+            f'output text has no JSON format: {quiz_json}')
