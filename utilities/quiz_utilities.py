@@ -32,6 +32,7 @@ This is the transcript:
 
 
 def get_yt_full_url(yt_url):
+    """Prepares and returns youtube full url from user url input. Full url refers to url you can usually find in the browsers top bar. This url can differ from urls on share buttons."""
     try:
         video_id = yt_url.split('watch?v=')[1]
     except IndexError:
@@ -42,6 +43,7 @@ def get_yt_full_url(yt_url):
 
 
 def download_yt_audio(yt_full_url, out_dir):
+    """Downloads the sound of a youtube video as audio file and returns the auido files file name."""
     ydl_opts = {
         'format': 'bestaudio/best',
         'outtmpl': str(Path(out_dir) / '%(id)s.%(ext)s'),
@@ -57,16 +59,19 @@ def download_yt_audio(yt_full_url, out_dir):
 
 @lru_cache(maxsize=1)
 def get_whisper_model():
+    """Retruns the selected whisper model."""
     return whisper.load_model("base")
 
 
 def create_script_from_audio(audio_path):
+    """Creates a transcript of an audio file."""
     model = get_whisper_model()
     result = model.transcribe(audio_path)
     return result["text"]
 
 
 def get_quiz_from_gemini(transcript):
+    """Sends quiz prompt including transcript to Gemini API and returns the reponse text."""
     client = genai.Client()
     input_text = PROMPT_HEADER + transcript
     interaction = client.interactions.create(
@@ -76,7 +81,8 @@ def get_quiz_from_gemini(transcript):
     return interaction.output_text
 
 
-def generate_quiz(url: str):
+def generate_quiz(url):
+    """Generates a quiz with 10 single choice questions with four answer options regarding a youtube video refferd to by the passed url."""
     full_url = get_yt_full_url(url)
     with tempfile.TemporaryDirectory() as tmp_dir:
         audio = download_yt_audio(full_url, tmp_dir)
