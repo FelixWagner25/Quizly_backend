@@ -38,12 +38,12 @@ class QuizBaseSerializer(serializers.ModelSerializer):
 class QuizPostSerializer(QuizBaseSerializer):
     """Serializes quiz data for the post quiz endpoint. """
 
-    url = serializers.URLField(write_only=True)
-    questions = QuestionPostSerializer(many=True)
+    url = serializers.URLField(source='video_url', write_only=True)
+    questions = QuestionPostSerializer(read_only=True, many=True)
 
     class Meta:
         model = Quiz
         fields = ['title', 'description', 'created_at',
                   'updated_at', 'video_url', 'questions', 'url']
-        read_only_fields = ['created_at',
+        read_only_fields = ['title', 'description', 'created_at',
                             'updated_at', 'video_url', 'questions']

@@ -1,5 +1,6 @@
 from rest_framework import viewsets
 from rest_framework.permissions import IsAuthenticated
+from utilities.quiz_utilities import generate_quiz
 from ..models import Quiz
 from .permissions import IsQuizOwner
 from .serializers import QuizBaseSerializer, QuizPostSerializer
@@ -33,4 +34,12 @@ class QuizViewSet(viewsets.ModelViewSet):
 
     def perform_create(self, serializer):
         """Saves quiz instance to database and saves current user to quiz owner attribute."""
-        serializer.save(owner=self.request.user)
+        video_url = serializer.validated_data['video_url']
+        quiz = generate_quiz(video_url)
+
+        quiz_instance = serializer.save(title=quiz['title'], owner=self.request.user,
+                                        description=quiz['description'])
+
+        for quest in quiz['questions']:
+            quiz_instance.questions.create(
+                title=quest['question_title'], options=quest['question_options'], answer=quest['answer'])
