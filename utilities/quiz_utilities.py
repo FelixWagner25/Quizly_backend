@@ -1,3 +1,4 @@
+from functools import lru_cache
 from google import genai
 from pathlib import Path
 import json
@@ -7,19 +8,19 @@ import yt_dlp
 
 PROMPT_HEADER = """
 Based on the following transcript, generate a quiz in valid JSON format.The quiz must follow this exact structure:
-{{
+{
   "title": "Create a concise quiz title based on the topic of the transcript.",
   "description": "Summarize the transcript in no more than 150 characters. Do not include any quiz questions or answers.",
   "questions": [
-    {{
+    {
       "question_title": "The question goes here.",
       "question_options": ["Option A", "Option B", "Option C", "Option D"],
       "answer": "The correct answer from the above options"
-    }},
+    },
     ...
     (exactly 10 questions)
   ]
-}}
+}
 Requirements:
 - Each question must have exactly 4 distinct answer options.
 - Only one correct answer is allowed per question, and it must be present in 'question_options'.
@@ -54,8 +55,13 @@ def download_yt_audio(yt_full_url, out_dir):
     return audio_name
 
 
+@lru_cache(maxsize=1)
+def get_whisper_model():
+    return whisper.load_model("base")
+
+
 def create_script_from_audio(audio_path):
-    model = whisper.load_model("turbo")
+    model = get_whisper_model()
     result = model.transcribe(audio_path)
     return result["text"]
 
