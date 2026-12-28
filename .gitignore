@@ -21,3 +21,6 @@ media/
 
 # upload script
 up.bat
+
+# audio files
+*.webm
