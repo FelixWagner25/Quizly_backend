@@ -10,7 +10,7 @@ class QuestionBaseSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Question
-        fields = ['question_title', 'question_options', 'answer']
+        fields = ['id', 'question_title', 'question_options', 'answer']
 
 
 class QuestionPostSerializer(QuestionBaseSerializer):
@@ -18,7 +18,7 @@ class QuestionPostSerializer(QuestionBaseSerializer):
 
     class Meta:
         model = Question
-        fields = ['question_title', 'question_options',
+        fields = ['id', 'question_title', 'question_options',
                   'answer', 'created_at', 'updated_at']
 
 
@@ -29,7 +29,7 @@ class QuizBaseSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Quiz
-        fields = ['title', 'description', 'created_at',
+        fields = ['id', 'title', 'description', 'created_at',
                   'updated_at', 'video_url', 'questions']
         read_only_fields = ['created_at',
                             'updated_at', 'video_url', 'questions']
@@ -43,7 +43,7 @@ class QuizPostSerializer(QuizBaseSerializer):
 
     class Meta:
         model = Quiz
-        fields = ['title', 'description', 'created_at',
+        fields = ['id', 'title', 'description', 'created_at',
                   'updated_at', 'video_url', 'questions', 'url']
         read_only_fields = ['title', 'description', 'created_at',
                             'updated_at', 'video_url', 'questions']
