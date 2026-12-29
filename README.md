@@ -14,57 +14,57 @@ Users can register, log in with JSON Web Token cookies and manage their created 
 
 FFmpeg is required globally for both audio downloading and Whisper's audio transcription.
 
-### Installation of FFmpeg
+### 1. Installation of FFmpeg
 
 **Windows (CMD):**
 
-```bash
+```cmd
 winget install --id Gyan.FFmpeg -e --source winget
 ```
 
-### Installation of remaining dependencies
+### 2. Installation of remaining dependencies
 
 Clone the repository
 
-```bash
+```cmd
 git clone https://github.com/FelixWagner25/Quizly_backend.git
 cd Quizly_backend
 ```
 
 Create and activate a virtual environment
 
-```bash
+```cmd
 python -m venv .venv
 .\.venv\Scripts\activate
 ```
 
 Install dependencies
 
-```bash
+```cmd
 pip install -r requirements.txt
 ```
 
 Further a Gemini API key is required to interact with the Gemini Flash API.
 
-### Create and set a Gemini API key
+### 3. Create and set a Gemini API key
 
 Create an API key at https://aistudio.google.com/api-keys and set it as an environment variable in your current terminal session.
 
 **Windows (CMD):**
 
-```bash
+```cmd
 set "GEMINI_API_KEY=your-key"
 ```
 
-### Apply database migrations
+### 4. Apply database migrations
 
-```bash
+```cmd
 python manage.py migrate
 ```
 
-### Run the development server
+### 5. Run the development server
 
-```bash
+```cmd
 python manage.py runserver
 ```
 
