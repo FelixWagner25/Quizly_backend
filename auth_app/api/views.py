@@ -2,7 +2,9 @@ from rest_framework import status
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
+from rest_framework_simplejwt.exceptions import TokenError
 from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
+from rest_framework_simplejwt.tokens import RefreshToken
 from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView
 from .serializers import RegistrationSerializer
 
@@ -47,11 +49,20 @@ class CookieTokenObtainPairView(TokenObtainPairView):
 
 
 class LogoutView(APIView):
-    """Processes user logout. Deletes access token and refresh token from cookies."""
+    """Processes user logout. Deletes access token and refresh token from cookies and blacklists refresh token."""
     permission_classes = [IsAuthenticated]
 
     def post(self, request, *args, **kwargs):
         """Deletes access token and refresh token from cooies and returns response message."""
+        refresh_token = request.COOKIES.get('refresh_token')
+
+        if refresh_token:
+            try:
+                token = RefreshToken(refresh_token)
+                token.blacklist()
+            except TokenError:
+                pass
+
         response = Response(
             {'detail': 'Log-Out successfully! All Tokens will be deleted. Refresh token is now invalid.'})
         response.delete_cookie(key='access_token')
