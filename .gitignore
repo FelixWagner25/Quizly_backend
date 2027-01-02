@@ -1,5 +1,12 @@
-# Installed packages
+# Virtual environments
 .venv/
+.env/
+venv/
+env/
+
+# Environment file
+.env*
+!.env.template
 
 # vscode settings
 .vscode/
